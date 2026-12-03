@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>HARNESS loading</title>
+<style>
+  body { margin: 0; font: 13px/1.5 ui-monospace, Consolas, monospace; background: #10161f; color: #d8e2ee; }
+  #stage { padding: 8px; }
+  iframe { border: 0; background: #fff; display: block; }
+  #results { padding: 12px; margin: 0; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<pre id="results">running...</pre>
+<script>
+/* Behaviour harness for the Ridgeway quote form.
+
+   This one differs from the layout harness in the other demos: it is a sequence.
+   A form's promises are all about what happens next - a click, a blur, a value
+   typed and then deleted, a button pressed twice - so the assertions are recorded
+   after driving the real page through those steps, in four separate page loads.
+   Nothing is asserted about a state the page was told to fake.
+
+   The page under test is inside an iframe whose width/height attributes are
+   honoured as its viewport, so the measured layout is the requested one.
+
+   Query: target (default ../index.html), w, h.
+
+   Dates are computed from the real clock on purpose. The unit tests inject a
+   frozen clock so they mean the same thing every day; this harness is checking
+   that the shipped page - which does not - behaves correctly today, so it asks
+   for "the next Sunday" and "tomorrow" rather than hardcoding a date that would
+   silently stop being short notice. */
+
+(function () {
+  var q = new URLSearchParams(location.search);
+  var target = q.get('target') || '../index.html';
+  var W = parseInt(q.get('w') || '1280', 10);
+  var H = parseInt(q.get('h') || '1900', 10);
+
+  var out = [];
+  function record(id, name, pass, measured) {
+    out.push({ id: id, name: name, pass: !!pass, measured: measured });
+    render();
+  }
+  var finished = false;
+  function render() {
+    var passed = out.filter(function (r) { return r.pass; }).length;
+    document.getElementById('results').textContent =
+      'TARGET ' + target + ' @ ' + W + 'x' + H + '\n' +
+      'SCORE ' + passed + '/' + out.length + '\n' +
+      'FINISHED ' + (finished ? 1 : 0) + '\n' +
+      out.map(function (r) {
+        return r.id + ' ' + (r.pass ? 'PASS' : 'FAIL') + ' | ' + r.name + ' | ' + r.measured;
+      }).join('\n');
+    document.title = 'HARNESS SCORE ' + passed + '/' + out.length;
+  }
+
+  /* ------------------------------------------------------------------ plumbing */
+
+  var frame = document.createElement('iframe');
+  frame.setAttribute('width', W);
+  frame.setAttribute('height', H);
+  frame.style.width = W + 'px';
+  frame.style.height = H + 'px';
+  document.getElementById('stage').appendChild(frame);
+
+  var errors = [];
+  function D() { return frame.contentDocument; }
+  function WN() { return frame.contentWindow; }
+  function el(id) { return D().getElementById(id); }
+  /* Constructors have to be reached through the frame's realm but called with
+     `new` applied to the constructor itself: `new WN().Event(...)` parses as
+     `(new WN()).Event(...)`, which throws "Please use the 'new' operator". */
+  function Ev(kind, type, init) { return new (WN()[kind])(type, init); }
+  function evt(type) { return Ev('Event', type, { bubbles: true }); }
+  function txt(id) { var n = el(id); return n ? (n.textContent || '').trim() : ''; }
+  function wait(ms) {
+    return new Promise(function (res) { window.setTimeout(res, ms); });
+  }
+  function fire(node, type) {
+    if (!node) return;
+    node.dispatchEvent(evt(type));
+  }
+  function setVal(id, v) { var n = el(id); n.value = v; fire(n, 'input'); fire(n, 'change'); return n; }
+  function setCheck(id, on) { var n = el(id); n.checked = on; fire(n, 'change'); return n; }
+  function submit() {
+    var f = el('quote-form');
+    if (typeof f.requestSubmit === 'function') f.requestSubmit();
+    else f.dispatchEvent(Ev('Event', 'submit', { bubbles: true, cancelable: true }));
+  }
+  function reload() {
+    return new Promise(function (res) {
+      frame.addEventListener('load', function () {
+        var w = WN();
+        w.addEventListener('error', function (e) { errors.push(String(e.message || e)); });
+        res();
+      }, { once: true });
+      frame.src = target;
+    });
+  }
+
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function ymd(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  var base = new Date();
+  base.setHours(12, 0, 0, 0);
+  function plus(n) { var d = new Date(base.getTime()); d.setDate(d.getDate() + n); return d; }
+  /* plus(n) is always measured from today, so walking a date forward means growing
+     n. A loop that reassigns with plus(1) returns the same date every time - that
+     version hung this harness for ten minutes before it was caught. */
+  var daysToSunday = (7 - base.getDay()) % 7;
+  if (daysToSunday === 0) daysToSunday = 7;
+  var tomorrow = plus(1);
+  if (tomorrow.getDay() === 0) tomorrow = plus(2);
+  var fortnight = plus(14);
+  if (fortnight.getDay() === 0) fortnight = plus(15);
+  var nextSunday = plus(daysToSunday);
+  var D_VALID = ymd(fortnight);
+  var D_SHORT = ymd(tomorrow);
+  var D_SUNDAY = ymd(nextSunday);
+
+  var VALID = {
+    fullName: 'Ada Lovelace', email: 'Ada@Example.com', phone: '',
+    moveDate: D_VALID, propertyType: 'flat', stairs: '2', boxes: '40', insurance: 'ins-basic',
+    notes: 'Third floor, no lift. Park on the side street.'
+  };
+  var FLAGGED = {
+    fullName: 'Ada Lovelace', email: 'Ada@Example.com', phone: '',
+    moveDate: D_SHORT, propertyType: 'flat', stairs: '5', boxes: '130', insurance: 'ins-basic',
+    notes: 'Two potted palms are fragile.'
+  };
+
+  function fill(v) {
+    setVal('fullName', v.fullName);
+    setVal('email', v.email);
+    setVal('phone', v.phone || '');
+    setVal('moveDate', v.moveDate);
+    setVal('propertyType', v.propertyType);
+    setVal('stairs', v.stairs);
+    setVal('boxes', v.boxes);
+    if (v.packing) { setCheck('packing', true); setVal('packingItems', v.packingItems); }
+    setCheck(v.insurance, true);
+    setVal('notes', v.notes);
+  }
+
+  /* Which required fields an untouched form must name. Derived here so a build
+     that stops reporting one of them shows up as a changed set, not a vague dip. */
+  var REQUIRED_BLANK = ['fullName', 'email', 'moveDate', 'propertyType', 'boxes', 'insurance'];
+
+  function erroredFields() {
+    return [].slice.call(D().querySelectorAll('.field[data-invalid="true"]'))
+      .map(function (w) { var i = w.querySelector('input, select, textarea'); return i ? i.id : '?'; })
+      .sort();
+  }
+  function msgText(id) { return txt(id + '-msg'); }
+
+  /* ---------------------------------------------------------------- scenario 1 */
+
+  async function loadOne() {
+    await reload();
+
+    // B02 - the footer claims no network, no web fonts, no analytics.
+    // Resource Timing is not used as the authority here: under file:// it came back
+    // with an empty buffer, so gating on it would have been a pass with nothing
+    // measured. The load-bearing question is whether the document references
+    // anything outside itself, which is answerable from the DOM and the stylesheet.
+    var refs = [].slice.call(D().querySelectorAll('link[href], script[src], img[src], iframe[src], source[src]'));
+    var remote = refs.filter(function (n) {
+      var v = n.getAttribute('href') || n.getAttribute('src') || '';
+      return /^https?:|^\/\//i.test(v);
+    });
+    var faces = 'unreadable';
+    try {
+      var sheets = [].slice.call(D().styleSheets);
+      var rules = [];
+      sheets.forEach(function (s) { rules = rules.concat([].slice.call(s.cssRules || [])); });
+      faces = rules.filter(function (r) { return r.type === 5 || r.constructor.name === 'CSSFontFaceRule'; }).length;
+    } catch (e) { faces = 'blocked: ' + e.message; }
+    record('B02', 'no external resource and no web font',
+      refs.length > 0 && remote.length === 0 && faces === 0,
+      refs.length + ' resource refs, remote=' + remote.length +
+      ' fontFaceRules=' + faces + ' refs=' +
+      refs.map(function (n) { return n.getAttribute('href') || n.getAttribute('src'); }).join(','));
+
+    // B03 - novalidate means these rules decide, not the browser bubble.
+    var f = el('quote-form');
+    var noticeEl = D().querySelector('.notice');
+    var disclosures = [
+      noticeEl ? noticeEl.textContent : '',
+      D().querySelector('.actions-note') ? D().querySelector('.actions-note').textContent : '',
+      D().querySelector('.site-foot') ? D().querySelector('.site-foot').textContent : ''
+    ].map(function (s) { return (s || '').replace(/\s+/g, ' '); });
+    var discOk = f.hasAttribute('novalidate') &&
+      /Nothing is sent anywhere/.test(disclosures[0]) &&
+      /No data leaves this page/.test(disclosures[1]) &&
+      /Personal demonstration project/.test(disclosures[2]);
+    record('B03', 'form opts out of native validation and says nothing is sent', discOk,
+      'novalidate=' + f.hasAttribute('novalidate') + ' notice=' + /Nothing is sent anywhere/.test(disclosures[0]) +
+      ' actions=' + /No data leaves this page/.test(disclosures[1]) + ' footer=' + /Personal demonstration/.test(disclosures[2]));
+
+    // B04 - every control labelled, the radio group inside a legend.
+    var ids = ['fullName', 'email', 'callback', 'phone', 'moveDate', 'propertyType', 'stairs', 'lift',
+      'boxes', 'packing', 'packingItems', 'ins-none', 'ins-basic', 'ins-full', 'notes'];
+    var unlabelled = ids.filter(function (id) { return !D().querySelector('label[for="' + id + '"]'); });
+    var noMsg = ids.map(function (id) { return el(id) ? el(id).closest('.field') : null; })
+      .filter(Boolean)
+      .filter(function (w) { var m = w.querySelector('.field-msg'); return !m || m.getAttribute('aria-live') !== 'polite'; }).length;
+    var legend = D().querySelector('.field-radios > legend');
+    record('B04', 'every control has a label and a live message slot',
+      unlabelled.length === 0 && noMsg === 0 && !!legend,
+      ids.length + ' controls, unlabelled=' + (unlabelled.join(',') || 'none') +
+      ' missingLiveMsg=' + noMsg + ' radioLegend=' + (legend ? 'yes' : 'no'));
+
+    // B05 - the conditional parts start in their real initial state.
+    record('B05', 'initial state: packing hidden, phone disabled, counter full',
+      el('packing-items-row').hidden === true && el('phone').disabled === true &&
+      txt('notes-count') === '500 characters left',
+      'packingRowHidden=' + el('packing-items-row').hidden + ' phoneDisabled=' + el('phone').disabled +
+      ' counter="' + txt('notes-count') + '"');
+
+    // B06 - an empty submission names the fields, exactly.
+    submit();
+    await wait(30);
+    var anchors = [].slice.call(D().querySelectorAll('#error-summary-list a'));
+    var named = anchors.map(function (a) { return a.getAttribute('href').slice(1); }).sort();
+    var sameSet = JSON.stringify(named) === JSON.stringify(REQUIRED_BLANK.slice().sort());
+    record('B06', 'an empty submission names exactly the six required fields',
+      el('error-summary').hidden === false && anchors.length === 6 && sameSet &&
+      txt('error-summary-count') === '6 things to fix',
+      'hidden=' + el('error-summary').hidden + ' n=' + anchors.length +
+      ' fields=' + named.join(',') + ' lead="' + txt('error-summary-count') + '"');
+
+    // B07 - the accessible association, including the hint it must not destroy.
+    // A named field with no element of that id is itself a finding, not a crash:
+    // the summary promises a target for every error it lists.
+    var missingEls = [];
+    var descMiss = REQUIRED_BLANK.filter(function (id) {
+      var i = el(id);
+      if (!i) { missingEls.push(id); return true; }
+      var desc = (i.getAttribute('aria-describedby') || '').split(/\s+/);
+      return i.getAttribute('aria-invalid') !== 'true' ||
+        desc.indexOf(id + '-msg') === -1 || desc.indexOf(id + '-hint') === -1;
+    });
+    record('B07', 'each errored field points at both its hint and its message',
+      descMiss.length === 0,
+      'aria-invalid+describedby ok for ' + (REQUIRED_BLANK.length - descMiss.length) + '/' + REQUIRED_BLANK.length +
+      ' broken=' + (descMiss.join(',') || 'none') +
+      ' noElementFor=' + (missingEls.join(',') || 'none') +
+      ' example=' + (el('email').getAttribute('aria-describedby') || 'none'));
+
+    // B08 - the summary is not a second opinion about the same field.
+    var mismatch = anchors.filter(function (a) {
+      return a.textContent.trim() !== msgText(a.getAttribute('href').slice(1));
+    }).map(function (a) { return a.getAttribute('href').slice(1); });
+    record('B08', 'summary wording equals the inline wording',
+      anchors.length > 0 && mismatch.length === 0,
+      anchors.length + ' pairs, mismatched=' + (mismatch.join(',') || 'none'));
+
+    // B09 - the summary focuses the field, it does not only move the hash. The
+    // cover link is checked separately because its target is a fieldset, which
+    // cannot be focused at all - the link has to hand focus to the first radio.
+    var hashBefore = WN().location.hash;
+    var byField = {};
+    anchors.forEach(function (a) { byField[a.getAttribute('href').slice(1)] = a; });
+    // Both links are looked up defensively. The first version of this scenario
+    // dispatched straight onto byField.fullName, so on a page whose summary never
+    // filled in, this threw and the whole run stopped at B09 - eleven assertions
+    // went unmeasured for a defect the harness should have reported instead of
+    // dying on. A missing link is a FAIL with the anchor count printed, not a crash.
+    var nameLink = byField.fullName;
+    var nameFocused = false;
+    if (nameLink) {
+      nameLink.dispatchEvent(Ev('MouseEvent', 'click', { bubbles: true, cancelable: true }));
+      await wait(20);
+      nameFocused = D().activeElement === el('fullName');
+    }
+    var coverLink = byField.insurance;
+    var coverFocused = false;
+    if (coverLink) {
+      coverLink.dispatchEvent(Ev('MouseEvent', 'click', { bubbles: true, cancelable: true }));
+      await wait(20);
+      coverFocused = D().activeElement === el('ins-none');
+    }
+    record('B09', 'every summary link focuses a real control without navigating',
+      nameFocused && coverFocused && WN().location.hash === hashBefore,
+      'name focused=' + nameFocused + ' cover focused=' + coverFocused +
+      ' anchors=' + anchors.length +
+      ' activeElement=' + (D().activeElement ? D().activeElement.id : 'none') +
+      ' iframeHash="' + WN().location.hash + '" (was "' + hashBefore + '")');
+
+    // B10 - fixing one field clears that one, and only that one.
+    setVal('fullName', 'Ada Lovelace');
+    fire(el('fullName'), 'blur');
+    await wait(20);
+    record('B10', 'blur revalidates the edited field without silencing the others',
+      msgText('fullName') === '' && !el('fullName').hasAttribute('aria-invalid') &&
+      msgText('email') !== '' && el('email').getAttribute('aria-invalid') === 'true',
+      'fullNameMsg="' + msgText('fullName') + '" fullNameAriaInvalid=' +
+      (el('fullName').getAttribute('aria-invalid') || 'absent') +
+      ' emailMsgChars=' + msgText('email').length);
+
+    // B11 - the conditional packing field, revealed by use and cleared by unchecking.
+    setCheck('packing', true);
+    var revealed = el('packing-items-row').hidden === false &&
+      el('packingItems').getAttribute('aria-required') === 'true';
+    setVal('packingItems', '30');
+    setCheck('packing', false);
+    await wait(20);
+    record('B11', 'packing reveals its count, demands it, and drops it when unchecked',
+      revealed && el('packing-items-row').hidden === true && el('packingItems').value === '' &&
+      el('packingItems').getAttribute('aria-required') === 'false',
+      'revealed=' + revealed + ' thenHidden=' + el('packing-items-row').hidden +
+      ' valueAfterUncheck="' + el('packingItems').value + '"');
+
+    // B12 - the callback checkbox and the phone field it gates.
+    setCheck('callback', true);
+    await wait(20);
+    var onState = el('phone').disabled === false &&
+      /^We will ring this number/.test(txt('phone-hint'));
+    setVal('phone', '07700 900123');
+    setCheck('callback', false);
+    await wait(20);
+    record('B12', 'asking for a call unlocks the phone field and rewrites its hint',
+      onState && el('phone').disabled === false && /^Optional\./.test(txt('phone-hint')),
+      'enabledWhenChecked=' + onState + ' stillEnabledWithATypedNumber=' + (el('phone').disabled === false) +
+      ' hint="' + txt('phone-hint').slice(0, 32) + '"');
+
+    // B13 - the counter has to tell the truth about an over-long note.
+    setVal('notes', new Array(521).join('x'));
+    await wait(20);
+    record('B13', 'the notes counter reports an over-limit paste',
+      el('notes-count').dataset.over === 'true' && txt('notes-count') === '20 characters over the limit',
+      'len=' + el('notes').value.length + ' over=' + el('notes-count').dataset.over +
+      ' text="' + txt('notes-count') + '"');
+
+    // B14 - three different kinds of bad input, named individually, and no success.
+    fill({ fullName: 'Ada Lovelace', email: 'nope@', phone: '', moveDate: D_SUNDAY,
+      propertyType: 'flat', stairs: '2', boxes: '0', insurance: 'ins-basic', notes: 'Fine.' });
+    submit();
+    await wait(40);
+    var bad = erroredFields();
+    var reasons = { email: /not look like/i.test(msgText('email')),
+      moveDate: /Sunday/i.test(msgText('moveDate')),
+      boxes: /whole number/i.test(msgText('boxes')) };
+    record('B14', 'bad values are refused field by field, with the right reason',
+      JSON.stringify(bad) === JSON.stringify(['boxes', 'email', 'moveDate']) &&
+      reasons.email && reasons.moveDate && reasons.boxes &&
+      el('success').hidden === true && el('quote-form').hidden === false,
+      'errored=' + bad.join(',') + ' reasons=' + JSON.stringify(reasons) +
+      ' successHidden=' + el('success').hidden);
+
+    // B15..B17 - the real submission, with three advisories that must not block.
+    var obs = null, mutations = 0;
+    fill(FLAGGED);
+    obs = new (WN().MutationObserver)(function (list) { mutations += list.length; });
+    obs.observe(el('success'), { childList: true, characterData: true, subtree: true });
+    submit();
+    var pending = { disabled: el('submit-btn').disabled, label: txt('submit-btn') };
+    await wait(900);
+    var ref1 = txt('success-ref');
+    record('B15', 'a valid submission locks the button while the send is in flight',
+      pending.disabled === true && /^Sending/.test(pending.label) && el('submit-btn').disabled === false,
+      'during=' + pending.disabled + '/' + pending.label + ' restored=' + el('submit-btn').disabled +
+      '/' + txt('submit-btn'));
+    var advis = [].slice.call(D().querySelectorAll('#form-status .advisory'));
+    record('B16', 'three advisories inform without blocking the submission',
+      advis.length === 3 && el('error-summary').hidden === true && el('success').hidden === false,
+      advis.length + ' advisories: ' + advis.map(function (a) { return (a.textContent || '').slice(0, 24); }).join(' | ') +
+      ' summaryHidden=' + el('error-summary').hidden);
+    var succText = (el('success').textContent || '').replace(/\s+/g, ' ');
+    record('B17', 'the confirmation echoes the values and calls itself simulated',
+      /^DEMO-[0-9A-Z]{1,6}$/.test(ref1) && el('quote-form').hidden === true &&
+      txt('success-name') === 'Ada Lovelace' && txt('success-email') === 'ada@example.com' &&
+      txt('success-date') === FLAGGED.moveDate && /simulated/i.test(succText),
+      'ref=' + ref1 + ' name="' + txt('success-name') + '" email="' + txt('success-email') +
+      '" date="' + txt('success-date') + '" saysSimulated=' + /simulated/i.test(succText));
+    return { ref: ref1, mutations: mutations };
+  }
+
+  /* ---------------------------------------------------------------- scenario 2 */
+
+  async function loadDouble(firstCount, firstRef) {
+    await reload();
+    var obs = null, mutations = 0;
+    fill(FLAGGED);
+    obs = new (WN().MutationObserver)(function (list) { mutations += list.length; });
+    obs.observe(el('success'), { childList: true, characterData: true, subtree: true });
+    submit();
+    await wait(150);
+    submit();                       // requestSubmit bypasses the disabled button on purpose
+    await wait(900);
+    record('B18', 'a second submission during the send does not restart it',
+      mutations === firstCount && mutations > 0 && /^DEMO-/.test(txt('success-ref')),
+      'singleSendMutations=' + firstCount + ' doubleSubmitMutations=' + mutations);
+    record('B19', 'the same details give the same reference in a fresh page load',
+      txt('success-ref') === firstRef && firstRef !== '',
+      'first=' + firstRef + ' second=' + txt('success-ref'));
+  }
+
+  /* ---------------------------------------------------------------- scenario 3 */
+
+  async function loadChanged(prevRef) {
+    await reload();
+    var other = {
+      fullName: 'Ada Byron Lovelace', email: 'Ada@Example.com', phone: '',
+      moveDate: FLAGGED.moveDate, propertyType: 'flat', stairs: '5', boxes: '130',
+      insurance: 'ins-basic', notes: 'Two potted palms are fragile.'
+    };
+    fill(other);
+    submit();
+    await wait(900);
+    var ref = txt('success-ref');
+    record('B20', 'changing a value changes the reference',
+      ref !== prevRef && /^DEMO-[0-9A-Z]{1,6}$/.test(ref),
+      'before=' + prevRef + ' after=' + ref);
+  }
+
+  /* ---------------------------------------------------------------- scenario 4 */
+
+  async function loadRefusal() {
+    await reload();
+    var v = {
+      fullName: 'Ada Lovelace', email: 'ada@blocker.test', phone: '',
+      moveDate: FLAGGED.moveDate, propertyType: 'flat', stairs: '2', boxes: '40',
+      insurance: 'ins-basic', notes: 'A domain that cannot receive mail.'
+    };
+    fill(v);
+    submit();
+    await wait(900);
+    var bad = D().querySelector('#form-status .advisory-bad');
+    var t = bad ? (bad.textContent || '').trim() : '';
+    record('B21', 'a refused send reports the failure and hands the button back',
+      el('success').hidden === true && el('quote-form').hidden === false &&
+      el('submit-btn').disabled === false && txt('submit-btn') === 'Check and send' &&
+      /Could not complete/.test(t),
+      'successHidden=' + el('success').hidden + ' button="' + txt('submit-btn') +
+      '" disabled=' + el('submit-btn').disabled + ' status="' + t.slice(0, 60) + '"');
+  }
+
+  /* -------------------------------------------------------------------- driver */
+
+  (async function () {
+    try {
+      var one = await loadOne();
+      await loadDouble(one.mutations, one.ref);
+      await loadChanged(one.ref);
+      await loadRefusal();
+    } catch (e) {
+      record('B99', 'harness completed every scenario', false,
+        'threw ' + (e && e.message ? e.message : String(e)));
+    }
+    // Errors raised before a load finished are invisible here, because the
+    // listener can only be attached to a window that already exists. B02 and B05
+    // cover a script that failed during page load: without app.js running, the
+    // counter never fills in and the subresource census changes.
+    record('B22', 'no uncaught error was raised while the page was driven',
+      errors.length === 0 && out.length >= 20,
+      errors.length ? errors.slice(0, 3).join(' | ') : (out.length + ' assertions recorded across 4 page loads'));
+    finished = true;
+    render();
+  })();
+})();
+</script>
+</body>
+</html>

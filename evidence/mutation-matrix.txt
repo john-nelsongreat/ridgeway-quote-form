@@ -1,0 +1,49 @@
+mutation matrix for validate.js (sha256 c8d60e912050ea35)
+suite: tests\_mutant\validate.test.mjs   expected tests: 27
+
+graded suite derived from tests\validate.test.mjs (sha256 079bc6383eef24d6)
+
+control arm: unmutated copy reports # tests 27, # fail 0 (green)
+
+M01  KILLED    Sundays treated like any other day                   by: a Sunday is refused because the yard is shut, a Saturday is not; errors and advisories never share a field name
+          needle: date.getDay() === 0
+M02  KILLED    yesterday accepted as still in the future            by: yesterday is refused; today is accepted but flagged as short notice
+          needle: if (diffDays < 0) {
+M03  KILLED    top-level domain made optional                       by: malformed addresses are refused
+          needle: (\.[^\s@,;.]{2,})+$
+M04  KILLED    a digit allowed as the first character of a name     by: whitespace, digits-only and emoji-only are not names
+          needle: NAME_OK = /^[\p{L}][
+M05  KILLED    notes cap off by one character                       by: notes are capped, and control characters are refused as a bad paste
+          needle: notes.length > 500
+M06  KILLED    boxes upper bound widened                            by: boxes must be a whole number from 1 to 200, and a big job is only flagged
+          needle: wholeNumber(data.boxes, 1, 200)
+M07  KILLED    the blank-insurance prompt never fires               by: an untouched group and an unknown choice get different sentences
+          needle: if (insurance === '') {
+M08  KILLED    email returned un-normalised                         by: values are normalised and the normalised form is what is returned
+          needle: var email = str(data.email).trim().toLowerCase();
+M09  KILLED    packing items demanded even when unchecked           by: a complete, sensible request produces no errors and no advisories; an empty submission names every field a customer has to fill; packing items are required only when packing was asked for; a packing count typed and then unchecked is dropped, not carried; errors and advisories never share a field name
+          needle: if (packing) {
+M10  KILLED    a drifted field name silently ignored                by: a field name that drifted out of the form is reported, not ignored
+          needle: if (KNOWN.indexOf(key) === -1) {
+M11  KILLED    floors no longer required for a house or flat        by: floors are required for a house or a flat, zero is accepted, an office is not asked
+          needle: } else if (type === 'house' || type === 'flat') {
+M12  KILLED    short-notice advisory never raised                   by: yesterday is refused; today is accepted but flagged as short notice; errors and advisories never share a field name
+          needle: } else if (diffDays < 3) {
+M13  KILLED    phone length lower bound dropped                     by: a number that is not a length phone numbers come in is refused
+          needle: phone.replace(/\D/g, '').length < 7 ||
+M14  KILLED    decimals accepted as whole numbers                   by: floors that are not a whole number in range are refused; boxes must be a whole number from 1 to 200, and a big job is only flagged
+          needle: if (!/^-?\d+$/.test(t)) return null;
+M15  KILLED    calendar existence check removed                     by: a date that does not exist is refused even though it looks like one
+          needle: if (date.getFullYear() !== y || date.getMonth() !== mo - 1 || date.getDate() !== d) return null;
+M16  KILLED    price hold extended past the advertised year         by: a date beyond the price hold is refused, one inside it is not
+          needle: diffDays > 365
+M17  KILLED    property type no longer checked against the list     by: an option the form was never given is refused rather than trusted
+          needle: PROPERTY.indexOf(type) === -1
+M18  KILLED    a callback request no longer needs a number          by: a phone is optional unless a call was asked for, and then required
+          needle: if (wantsCallback && blank(data.phone)) {
+M19  KILLED    control characters in notes accepted                 by: notes are capped, and control characters are refused as a bad paste
+          needle: } else if (control) {
+M20  KILLED    many-floor advisory raised as a blocking error       by: four floors with no lift is an advisory, not a rejection; errors and advisories never share a field name
+          needle: find(warnings, 'warning', 'stairs',
+
+killed 20/20   mutant copy restored byte-identical: yes

@@ -1,0 +1,120 @@
+##### REAL PAGE 1280x1900
+=== ridgeway quote form @ 1280x1900 ===
+pin tests/check.html 931d5981506490bc
+pin index.html 25214599e4f12899
+pin ./styles.css a9686d8d6aaa386f
+pin ./app.js 78d99895ac32c453
+pin ./validate.js c8d60e912050ea35
+B02 PASS | no external resource and no web font | 3 resource refs, remote=0 fontFaceRules=0 refs=styles.css,validate.js,app.js
+B03 PASS | form opts out of native validation and says nothing is sent | novalidate=true notice=true actions=true footer=true
+B04 PASS | every control has a label and a live message slot | 15 controls, unlabelled=none missingLiveMsg=0 radioLegend=yes
+B05 PASS | initial state: packing hidden, phone disabled, counter full | packingRowHidden=true phoneDisabled=true counter="500 characters left"
+B06 PASS | an empty submission names exactly the six required fields | hidden=false n=6 fields=boxes,email,fullName,insurance,moveDate,propertyType lead="6 things to fix"
+B07 PASS | each errored field points at both its hint and its message | aria-invalid+describedby ok for 6/6 broken=none noElementFor=none example=email-hint email-msg
+B08 PASS | summary wording equals the inline wording | 6 pairs, mismatched=none
+B09 PASS | every summary link focuses a real control without navigating | name focused=true cover focused=true anchors=6 activeElement=ins-none iframeHash="" (was "")
+B10 PASS | blur revalidates the edited field without silencing the others | fullNameMsg="" fullNameAriaInvalid=absent emailMsgChars=56
+B11 PASS | packing reveals its count, demands it, and drops it when unchecked | revealed=true thenHidden=true valueAfterUncheck=""
+B12 PASS | asking for a call unlocks the phone field and rewrites its hint | enabledWhenChecked=true stillEnabledWithATypedNumber=true hint="Optional. Only needed if you wou"
+B13 PASS | the notes counter reports an over-limit paste | len=520 over=true text="20 characters over the limit"
+B14 PASS | bad values are refused field by field, with the right reason | errored=boxes,email,moveDate reasons={"email":true,"moveDate":true,"boxes":true} successHidden=true
+B15 PASS | a valid submission locks the button while the send is in flight | during=true/Sending… restored=false/Check and send
+B16 PASS | three advisories inform without blocking the submission | 3 advisories: Under three days notice  | Four or more floors with | Above 120 boxes we bring summaryHidden=true
+B17 PASS | the confirmation echoes the values and calls itself simulated | ref=DEMO-D4IRQO name="Ada Lovelace" email="ada@example.com" date="2026-12-01" saysSimulated=true
+B18 PASS | a second submission during the send does not restart it | singleSendMutations=4 doubleSubmitMutations=4
+B19 PASS | the same details give the same reference in a fresh page load | first=DEMO-D4IRQO second=DEMO-D4IRQO
+B20 PASS | changing a value changes the reference | before=DEMO-D4IRQO after=DEMO-14KXKZ
+B21 PASS | a refused send reports the failure and hands the button back | successHidden=true button="Check and send" disabled=false status="Could not complete: That address is at a domain that cannot "
+B22 PASS | no uncaught error was raised while the page was driven | 20 assertions recorded across 4 page loads
+FINISHED 1
+SCORE 21/21
+##### REAL PAGE 1400x1900
+=== ridgeway quote form @ 1400x1900 ===
+pin tests/check.html 931d5981506490bc
+pin index.html 25214599e4f12899
+pin ./styles.css a9686d8d6aaa386f
+pin ./app.js 78d99895ac32c453
+pin ./validate.js c8d60e912050ea35
+B02 PASS | no external resource and no web font | 3 resource refs, remote=0 fontFaceRules=0 refs=styles.css,validate.js,app.js
+B03 PASS | form opts out of native validation and says nothing is sent | novalidate=true notice=true actions=true footer=true
+B04 PASS | every control has a label and a live message slot | 15 controls, unlabelled=none missingLiveMsg=0 radioLegend=yes
+B05 PASS | initial state: packing hidden, phone disabled, counter full | packingRowHidden=true phoneDisabled=true counter="500 characters left"
+B06 PASS | an empty submission names exactly the six required fields | hidden=false n=6 fields=boxes,email,fullName,insurance,moveDate,propertyType lead="6 things to fix"
+B07 PASS | each errored field points at both its hint and its message | aria-invalid+describedby ok for 6/6 broken=none noElementFor=none example=email-hint email-msg
+B08 PASS | summary wording equals the inline wording | 6 pairs, mismatched=none
+B09 PASS | every summary link focuses a real control without navigating | name focused=true cover focused=true anchors=6 activeElement=ins-none iframeHash="" (was "")
+B10 PASS | blur revalidates the edited field without silencing the others | fullNameMsg="" fullNameAriaInvalid=absent emailMsgChars=56
+B11 PASS | packing reveals its count, demands it, and drops it when unchecked | revealed=true thenHidden=true valueAfterUncheck=""
+B12 PASS | asking for a call unlocks the phone field and rewrites its hint | enabledWhenChecked=true stillEnabledWithATypedNumber=true hint="Optional. Only needed if you wou"
+B13 PASS | the notes counter reports an over-limit paste | len=520 over=true text="20 characters over the limit"
+B14 PASS | bad values are refused field by field, with the right reason | errored=boxes,email,moveDate reasons={"email":true,"moveDate":true,"boxes":true} successHidden=true
+B15 PASS | a valid submission locks the button while the send is in flight | during=true/Sending… restored=false/Check and send
+B16 PASS | three advisories inform without blocking the submission | 3 advisories: Under three days notice  | Four or more floors with | Above 120 boxes we bring summaryHidden=true
+B17 PASS | the confirmation echoes the values and calls itself simulated | ref=DEMO-D4IRQO name="Ada Lovelace" email="ada@example.com" date="2026-12-01" saysSimulated=true
+B18 PASS | a second submission during the send does not restart it | singleSendMutations=4 doubleSubmitMutations=4
+B19 PASS | the same details give the same reference in a fresh page load | first=DEMO-D4IRQO second=DEMO-D4IRQO
+B20 PASS | changing a value changes the reference | before=DEMO-D4IRQO after=DEMO-14KXKZ
+B21 PASS | a refused send reports the failure and hands the button back | successHidden=true button="Check and send" disabled=false status="Could not complete: That address is at a domain that cannot "
+B22 PASS | no uncaught error was raised while the page was driven | 20 assertions recorded across 4 page loads
+FINISHED 1
+SCORE 21/21
+##### REAL PAGE 760x1200
+=== ridgeway quote form @ 760x1200 ===
+pin tests/check.html 931d5981506490bc
+pin index.html 25214599e4f12899
+pin ./styles.css a9686d8d6aaa386f
+pin ./app.js 78d99895ac32c453
+pin ./validate.js c8d60e912050ea35
+B02 PASS | no external resource and no web font | 3 resource refs, remote=0 fontFaceRules=0 refs=styles.css,validate.js,app.js
+B03 PASS | form opts out of native validation and says nothing is sent | novalidate=true notice=true actions=true footer=true
+B04 PASS | every control has a label and a live message slot | 15 controls, unlabelled=none missingLiveMsg=0 radioLegend=yes
+B05 PASS | initial state: packing hidden, phone disabled, counter full | packingRowHidden=true phoneDisabled=true counter="500 characters left"
+B06 PASS | an empty submission names exactly the six required fields | hidden=false n=6 fields=boxes,email,fullName,insurance,moveDate,propertyType lead="6 things to fix"
+B07 PASS | each errored field points at both its hint and its message | aria-invalid+describedby ok for 6/6 broken=none noElementFor=none example=email-hint email-msg
+B08 PASS | summary wording equals the inline wording | 6 pairs, mismatched=none
+B09 PASS | every summary link focuses a real control without navigating | name focused=true cover focused=true anchors=6 activeElement=ins-none iframeHash="" (was "")
+B10 PASS | blur revalidates the edited field without silencing the others | fullNameMsg="" fullNameAriaInvalid=absent emailMsgChars=56
+B11 PASS | packing reveals its count, demands it, and drops it when unchecked | revealed=true thenHidden=true valueAfterUncheck=""
+B12 PASS | asking for a call unlocks the phone field and rewrites its hint | enabledWhenChecked=true stillEnabledWithATypedNumber=true hint="Optional. Only needed if you wou"
+B13 PASS | the notes counter reports an over-limit paste | len=520 over=true text="20 characters over the limit"
+B14 PASS | bad values are refused field by field, with the right reason | errored=boxes,email,moveDate reasons={"email":true,"moveDate":true,"boxes":true} successHidden=true
+B15 PASS | a valid submission locks the button while the send is in flight | during=true/Sending… restored=false/Check and send
+B16 PASS | three advisories inform without blocking the submission | 3 advisories: Under three days notice  | Four or more floors with | Above 120 boxes we bring summaryHidden=true
+B17 PASS | the confirmation echoes the values and calls itself simulated | ref=DEMO-D4IRQO name="Ada Lovelace" email="ada@example.com" date="2026-12-01" saysSimulated=true
+B18 PASS | a second submission during the send does not restart it | singleSendMutations=4 doubleSubmitMutations=4
+B19 PASS | the same details give the same reference in a fresh page load | first=DEMO-D4IRQO second=DEMO-D4IRQO
+B20 PASS | changing a value changes the reference | before=DEMO-D4IRQO after=DEMO-14KXKZ
+B21 PASS | a refused send reports the failure and hands the button back | successHidden=true button="Check and send" disabled=false status="Could not complete: That address is at a domain that cannot "
+B22 PASS | no uncaught error was raised while the page was driven | 20 assertions recorded across 4 page loads
+FINISHED 1
+SCORE 21/21
+##### REAL PAGE 390x844
+=== ridgeway quote form @ 390x844 ===
+pin tests/check.html 931d5981506490bc
+pin index.html 25214599e4f12899
+pin ./styles.css a9686d8d6aaa386f
+pin ./app.js 78d99895ac32c453
+pin ./validate.js c8d60e912050ea35
+B02 PASS | no external resource and no web font | 3 resource refs, remote=0 fontFaceRules=0 refs=styles.css,validate.js,app.js
+B03 PASS | form opts out of native validation and says nothing is sent | novalidate=true notice=true actions=true footer=true
+B04 PASS | every control has a label and a live message slot | 15 controls, unlabelled=none missingLiveMsg=0 radioLegend=yes
+B05 PASS | initial state: packing hidden, phone disabled, counter full | packingRowHidden=true phoneDisabled=true counter="500 characters left"
+B06 PASS | an empty submission names exactly the six required fields | hidden=false n=6 fields=boxes,email,fullName,insurance,moveDate,propertyType lead="6 things to fix"
+B07 PASS | each errored field points at both its hint and its message | aria-invalid+describedby ok for 6/6 broken=none noElementFor=none example=email-hint email-msg
+B08 PASS | summary wording equals the inline wording | 6 pairs, mismatched=none
+B09 PASS | every summary link focuses a real control without navigating | name focused=true cover focused=true anchors=6 activeElement=ins-none iframeHash="" (was "")
+B10 PASS | blur revalidates the edited field without silencing the others | fullNameMsg="" fullNameAriaInvalid=absent emailMsgChars=56
+B11 PASS | packing reveals its count, demands it, and drops it when unchecked | revealed=true thenHidden=true valueAfterUncheck=""
+B12 PASS | asking for a call unlocks the phone field and rewrites its hint | enabledWhenChecked=true stillEnabledWithATypedNumber=true hint="Optional. Only needed if you wou"
+B13 PASS | the notes counter reports an over-limit paste | len=520 over=true text="20 characters over the limit"
+B14 PASS | bad values are refused field by field, with the right reason | errored=boxes,email,moveDate reasons={"email":true,"moveDate":true,"boxes":true} successHidden=true
+B15 PASS | a valid submission locks the button while the send is in flight | during=true/Sending… restored=false/Check and send
+B16 PASS | three advisories inform without blocking the submission | 3 advisories: Under three days notice  | Four or more floors with | Above 120 boxes we bring summaryHidden=true
+B17 PASS | the confirmation echoes the values and calls itself simulated | ref=DEMO-D4IRQO name="Ada Lovelace" email="ada@example.com" date="2026-12-01" saysSimulated=true
+B18 PASS | a second submission during the send does not restart it | singleSendMutations=4 doubleSubmitMutations=4
+B19 PASS | the same details give the same reference in a fresh page load | first=DEMO-D4IRQO second=DEMO-D4IRQO
+B20 PASS | changing a value changes the reference | before=DEMO-D4IRQO after=DEMO-14KXKZ
+B21 PASS | a refused send reports the failure and hands the button back | successHidden=true button="Check and send" disabled=false status="Could not complete: That address is at a domain that cannot "
+B22 PASS | no uncaught error was raised while the page was driven | 20 assertions recorded across 4 page loads
+FINISHED 1
+SCORE 21/21

@@ -1,0 +1,3 @@
+# machine-local artefacts, not part of the project
+shots/_capture/
+*.log.orig

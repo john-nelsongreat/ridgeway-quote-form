@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>FRAME</title>
+<style>
+  body { margin: 0; background: #10161f; }
+  #stage { padding: 10px; }
+  iframe { border: 0; display: block; background: #fff; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script>
+/* Captures the form in a state it reached by being used.
+
+   tools/frame.html renders the page as-is. This variant drives it: the iframe's
+   width/height attributes still define the real viewport, but after the page has
+   loaded the script types into the live inputs and presses the real submit
+   button, so the pixels show a summary the page produced itself or a confirmation
+   the page earned. No class is added and no panel is unhidden by hand - a
+   screenshot of a faked state would be a caption, not evidence.
+
+   usage: state=default|error|success  target  w  h  */
+(function () {
+  var q = new URLSearchParams(location.search);
+  var target = q.get('target') || '../index.html';
+  var state = q.get('state') || 'default';
+  var W = parseInt(q.get('w') || '1280', 10);
+  var H = parseInt(q.get('h') || '900', 10);
+
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  var d = new Date();
+  d.setHours(12, 0, 0, 0);
+  d.setDate(d.getDate() + 14);
+  if (d.getDay() === 0) d.setDate(d.getDate() + 1);
+  var DATE = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+
+  var f = document.createElement('iframe');
+  f.setAttribute('width', W);
+  f.setAttribute('height', H);
+  f.style.width = W + 'px';
+  f.style.height = H + 'px';
+  document.getElementById('stage').appendChild(f);
+
+  f.addEventListener('load', function () {
+    var doc = f.contentDocument;
+    var win = f.contentWindow;
+    function fire(n, t) { n.dispatchEvent(new win.Event(t, { bubbles: true })); }
+    function set(id, v) { var n = doc.getElementById(id); n.value = v; fire(n, 'input'); fire(n, 'change'); }
+    if (state === 'error') {
+      doc.getElementById('submit-btn').click();
+    } else if (state === 'success') {
+      set('fullName', 'Ada Lovelace');
+      set('email', 'ada@example.com');
+      set('moveDate', DATE);
+      set('propertyType', 'flat');
+      set('stairs', '2');
+      set('boxes', '48');
+      doc.getElementById('ins-basic').checked = true;
+      fire(doc.getElementById('ins-basic'), 'change');
+      set('notes', 'Third floor, no lift. Two potted palms are fragile, and the parking bay needs a cone.');
+      doc.getElementById('submit-btn').click();
+    }
+  });
+  f.src = target;
+})();
+</script>
+</body>
+</html>

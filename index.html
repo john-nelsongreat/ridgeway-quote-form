@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ridgeway House Removals — request a written quote</title>
+<meta name="description" content="Personal demonstration project: an accessible quote request form with client-side validation and a clearly labelled simulated submission.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#quote-form">Skip to the quote form</a>
+
+<header class="masthead">
+  <div class="wrap masthead-row">
+    <span class="brand">
+      <svg width="34" height="34" viewBox="0 0 34 34" role="img" aria-label="Ridgeway House Removals mark">
+        <rect x="2" y="14" width="18" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="2.2"/>
+        <path d="M20 25h3.5" stroke="currentColor" stroke-width="2.2" fill="none"/>
+        <path d="M24 18h6l2 4v3h-2" fill="none" stroke="currentColor" stroke-width="2.2"/>
+        <circle cx="9" cy="27" r="2.6" fill="none" stroke="currentColor" stroke-width="2.2"/>
+        <circle cx="27" cy="27" r="2.6" fill="none" stroke="currentColor" stroke-width="2.2"/>
+        <path d="M5 14V9h9v5" fill="none" stroke="currentColor" stroke-width="2.2"/>
+      </svg>
+      <span class="brand-name">Ridgeway<br><em>House Removals</em></span>
+    </span>
+    <p class="masthead-note">Local moves, two crews, written quotes.</p>
+  </div>
+</header>
+
+<main>
+  <section class="band">
+    <div class="wrap">
+      <p class="kicker">Demonstration build &mdash; not a real company</p>
+      <h1>Tell us about the move and we will price it in writing.</h1>
+      <p class="lead">This is a form built to show validation, error handling and accessible feedback
+      working. It is the JavaScript half of a small portfolio of hand-written demonstrations; the
+      responsive layout and the HTML/CSS repair work are separate projects.</p>
+      <p class="notice"><strong>Nothing is sent anywhere.</strong> There is no server behind this page.
+      The confirmation you get at the end is produced in your own browser from what you typed, and the
+      reference number is derived from those values rather than issued by a system.</p>
+    </div>
+  </section>
+
+  <section class="band band-alt">
+    <div class="wrap">
+
+      <div id="error-summary" class="error-summary" role="alert" tabindex="-1" hidden>
+        <h2 id="error-summary-count">Things to fix</h2>
+        <ul id="error-summary-list"></ul>
+      </div>
+
+      <div id="form-status" class="status" role="status" aria-live="polite" hidden></div>
+
+      <form id="quote-form" action="#no-backend" method="get" novalidate>
+        <noscript>
+          <p class="notice"><strong>This demonstration needs JavaScript.</strong> Without it the form has
+          nowhere to go, because there is no server to receive it. That is the honest version of the
+          statement, not a limitation to hide.</p>
+        </noscript>
+
+        <fieldset class="group">
+          <legend>Who we should ask for</legend>
+
+          <div class="field">
+            <label for="fullName">Name on the booking</label>
+            <p class="hint" id="fullName-hint">First and last, as you would like the crew to address you.</p>
+            <input id="fullName" name="fullName" type="text" autocomplete="name" maxlength="80"
+                   required aria-describedby="fullName-hint">
+            <p class="field-msg" id="fullName-msg" aria-live="polite"></p>
+          </div>
+
+          <div class="field">
+            <label for="email">Email</label>
+            <p class="hint" id="email-hint">The written quote goes here. One address, no spaces.</p>
+            <input id="email" name="email" type="email" autocomplete="email" maxlength="254"
+                   required aria-describedby="email-hint">
+            <p class="field-msg" id="email-msg" aria-live="polite"></p>
+          </div>
+
+          <div class="field field-inline">
+            <input id="callback" name="callback" type="checkbox">
+            <label for="callback">I would rather you phoned me first</label>
+            <p class="field-msg" id="callback-msg" aria-live="polite"></p>
+          </div>
+
+          <div class="field">
+            <label for="phone">Phone</label>
+            <p class="hint" id="phone-hint">Optional. Only needed if you would rather we called you.</p>
+            <input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="25"
+                   aria-describedby="phone-hint">
+            <p class="field-msg" id="phone-msg" aria-live="polite"></p>
+          </div>
+        </fieldset>
+
+        <fieldset class="group">
+          <legend>When, and what kind of premises</legend>
+
+          <div class="field">
+            <label for="moveDate">Moving date</label>
+            <p class="hint" id="moveDate-hint">We do not crew on Sundays. Under three days notice carries
+            a surcharge, which we will quote rather than refuse.</p>
+            <input id="moveDate" name="moveDate" type="date" required aria-describedby="moveDate-hint">
+            <p class="field-msg" id="moveDate-msg" aria-live="polite"></p>
+          </div>
+
+          <div class="field">
+            <label for="propertyType">Premises</label>
+            <select id="propertyType" name="propertyType" required aria-describedby="propertyType-hint">
+              <option value="">Choose one&hellip;</option>
+              <option value="house">House</option>
+              <option value="flat">Flat or apartment</option>
+              <option value="office">Office or commercial unit</option>
+              <option value="other">Somewhere else</option>
+            </select>
+            <p class="hint" id="propertyType-hint">Sets the crew size, not the price band.</p>
+            <p class="field-msg" id="propertyType-msg" aria-live="polite"></p>
+          </div>
+
+          <div class="field field-pair">
+            <div>
+              <label for="stairs">Floors without a lift</label>
+              <input id="stairs" name="stairs" type="number" min="0" max="20" step="1" inputmode="numeric"
+                     aria-describedby="stairs-hint">
+              <p class="hint" id="stairs-hint">Zero is a fine answer.</p>
+              <p class="field-msg" id="stairs-msg" aria-live="polite"></p>
+            </div>
+            <div class="field field-inline field-inline-tight">
+              <input id="lift" name="lift" type="checkbox">
+              <label for="lift">There is a usable lift</label>
+              <p class="field-msg" id="lift-msg" aria-live="polite"></p>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="group">
+          <legend>How much, and how much of it you want us to do</legend>
+
+          <div class="field">
+            <label for="boxes">Boxes</label>
+            <p class="hint" id="boxes-hint">A rough count between 1 and 200. Above 120 we bring a larger
+            vehicle.</p>
+            <input id="boxes" name="boxes" type="number" min="1" max="200" step="1" inputmode="numeric"
+                   required aria-describedby="boxes-hint">
+            <p class="field-msg" id="boxes-msg" aria-live="polite"></p>
+          </div>
+
+          <div class="field field-inline">
+            <input id="packing" name="packing" type="checkbox">
+            <label for="packing">We want you to pack the boxes as well</label>
+            <p class="field-msg" id="packing-msg" aria-live="polite"></p>
+          </div>
+
+          <div class="field" id="packing-items-row" hidden>
+            <label for="packingItems">Items you want packed</label>
+            <p class="hint" id="packingItems-hint">Between 1 and 500. This only matters if packing is
+            asked for, and it is cleared when you uncheck it.</p>
+            <input id="packingItems" name="packingItems" type="number" min="1" max="500" step="1"
+                   inputmode="numeric" aria-describedby="packingItems-hint">
+            <p class="field-msg" id="packingItems-msg" aria-live="polite"></p>
+          </div>
+
+          <fieldset class="field field-radios" id="insurance" aria-describedby="insurance-hint">
+            <legend>Cover for the things we carry</legend>
+            <div class="field-inline">
+              <input id="ins-none" name="insurance" type="radio" value="none">
+              <label for="ins-none">No extra cover</label>
+            </div>
+            <div class="field-inline">
+              <input id="ins-basic" name="insurance" type="radio" value="basic">
+              <label for="ins-basic">Basic &mdash; &pound;60 per item of value</label>
+            </div>
+            <div class="field-inline">
+              <input id="ins-full" name="insurance" type="radio" value="full">
+              <label for="ins-full">Full &mdash; declared value, quoted separately</label>
+            </div>
+            <p class="hint" id="insurance-hint">Choosing none is a valid answer; leaving it blank is not.</p>
+            <p class="field-msg" id="insurance-msg" aria-live="polite"></p>
+          </fieldset>
+        </fieldset>
+
+        <fieldset class="group">
+          <legend>Anything the crew should know</legend>
+          <div class="field">
+            <label for="notes">Notes</label>
+            <p class="hint" id="notes-hint">Parking, stairs, pets, fragile pieces. 500 characters, because
+            a crew actually reads this.</p>
+            <textarea id="notes" name="notes" rows="4" maxlength="600" aria-describedby="notes-hint notes-count"></textarea>
+            <p class="counter" id="notes-count" aria-live="polite">500 characters left</p>
+            <p class="field-msg" id="notes-msg" aria-live="polite"></p>
+          </div>
+        </fieldset>
+
+        <div class="actions">
+          <button id="submit-btn" class="btn btn-primary" type="submit">Check and send</button>
+          <p class="actions-note">No data leaves this page. The button validates, then simulates a send.</p>
+        </div>
+      </form>
+
+      <section id="success" class="success" role="status" tabindex="-1" aria-labelledby="success-title" hidden>
+        <h2 id="success-title">Quote request accepted</h2>
+        <p class="success-lead">This is a <strong>simulated confirmation produced in your
+        browser</strong>. No email was sent, no record was created, and no one at Ridgeway &mdash; which
+        does not exist &mdash; has seen these details.</p>
+        <dl class="success-list">
+          <dt>Reference</dt><dd id="success-ref"></dd>
+          <dt>Name</dt><dd id="success-name"></dd>
+          <dt>Moving date</dt><dd id="success-date"></dd>
+          <dt>Quote to</dt><dd id="success-email"></dd>
+        </dl>
+        <p class="success-foot">The reference is derived from the values above, so the same details always
+        give the same number. That is what makes the demonstration reproducible instead of random.</p>
+      </section>
+
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p><strong>Personal demonstration project.</strong> Ridgeway House Removals is a fictional business
+    invented for this build. There is no client, no engagement, and no live service. Written and built by
+    hand: HTML, CSS and plain JavaScript, with the rules in <code>validate.js</code> and the behaviour in
+    <code>app.js</code>. No framework, no build step, no web fonts, no analytics, no network requests.</p>
+  </div>
+</footer>
+
+<script src="validate.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

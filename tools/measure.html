@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MEASURE loading</title>
+<style>body{margin:0;font:12px ui-monospace,Consolas,monospace}#stage{padding:10px}iframe{border:0;display:block;background:#fff}pre{margin:10px;white-space:pre-wrap}</style>
+</head>
+<body>
+<div id="stage"></div>
+<pre id="out">running...</pre>
+<script>
+/* How tall is this page really, and where does the panel I want to photograph sit?
+
+   tools/capture.sh crops an exact W x H box out of an iframe whose height is the
+   viewport. If the content is taller than that box, the crop silently loses the
+   bottom of the page - and a screenshot of the form without the confirmation
+   panel is not evidence that the confirmation works. Guessing a height is how you
+   end up photographing half a page and calling it the whole one.
+
+   This page loads the target at a given viewport, drives it to a state exactly the
+   way tools/frame-state.html does, then prints the measured numbers: document
+   height, and for each panel whether it is painted and where its top edge lands in
+   document coordinates. The crop height for a screenshot is chosen from the output.
+
+   usage: chrome --headless=new ... --virtual-time-budget=9000 --dump-dom \
+              "file:///.../tools/measure.html?target=../index.html&w=1280&h=900&state=success"
+*/
+(function () {
+  var q = new URLSearchParams(location.search);
+  var target = q.get('target') || '../index.html';
+  var state = q.get('state') || 'default';
+  var W = parseInt(q.get('w') || '1280', 10);
+  var H = parseInt(q.get('h') || '900', 10);
+  var lines = [];
+
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  var d = new Date();
+  d.setHours(12, 0, 0, 0);
+  d.setDate(d.getDate() + 14);
+  if (d.getDay() === 0) d.setDate(d.getDate() + 1);
+  var DATE = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+
+  var f = document.createElement('iframe');
+  f.setAttribute('width', W);
+  f.setAttribute('height', H);
+  f.style.width = W + 'px';
+  f.style.height = H + 'px';
+  document.getElementById('stage').appendChild(f);
+
+  f.addEventListener('load', function () {
+    var doc = f.contentDocument;
+    var win = f.contentWindow;
+    function fire(n, t) { n.dispatchEvent(new win.Event(t, { bubbles: true })); }
+    function set(id, v) { var n = doc.getElementById(id); n.value = v; fire(n, 'input'); fire(n, 'change'); }
+    if (state === 'error') {
+      doc.getElementById('submit-btn').click();
+    } else if (state === 'success') {
+      set('fullName', 'Ada Lovelace');
+      set('email', 'ada@example.com');
+      set('moveDate', DATE);
+      set('propertyType', 'flat');
+      set('stairs', '2');
+      set('boxes', '48');
+      doc.getElementById('ins-basic').checked = true;
+      fire(doc.getElementById('ins-basic'), 'change');
+      set('notes', 'Third floor, no lift. Two potted palms are fragile, and the parking bay needs a cone.');
+      doc.getElementById('submit-btn').click();
+    }
+    setTimeout(function () {
+      var se = doc.scrollingElement || doc.documentElement;
+      lines.push('viewport=' + W + 'x' + H + ' state=' + state +
+        ' docHeight=' + se.scrollHeight + ' innerHeight=' + win.innerHeight +
+        ' innerScrollY=' + win.scrollY);
+      ['error-summary', 'success', 'quote-form', 'submit-btn', 'form-status'].forEach(function (id) {
+        var n = doc.getElementById(id);
+        if (!n) { lines.push(id + ' MISSING'); return; }
+        var r = n.getBoundingClientRect();
+        var painted = n.hidden === false && n.offsetParent !== null && r.height > 0;
+        lines.push(id + ' hidden=' + n.hidden + ' painted=' + painted +
+          ' doc_top=' + Math.round(r.top + win.scrollY) + ' h=' + Math.round(r.height) +
+          ' doc_bottom=' + Math.round(r.bottom + win.scrollY));
+      });
+      document.getElementById('out').textContent = lines.join('\n');
+      document.title = 'MEASURE ' + lines.join(' ; ');
+    }, 1400);
+  });
+  f.src = target;
+})();
+</script>
+</body>
+</html>

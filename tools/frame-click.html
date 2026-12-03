@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>FRAME-CLICK</title>
+<style>
+  body { margin: 0; background: #10161f; }
+  #stage { padding: 10px; }
+  iframe { border: 0; display: block; background: #fff; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script>
+/* tools/frame.html plus one thing: after the page has loaded, this drives a real
+   click on a selector passed in from the parent. It exists so the "menu opens on
+   a phone" screenshot is a state the site reached by being used, not a class the
+   page was told to fake. The click is dispatched against the live document, the
+   same one tests/check.html measures, so app.js - not this file - decides the
+   outcome. If the toggle were dead, the picture would come back closed. */
+(function () {
+  var q = new URLSearchParams(location.search);
+  var target = q.get('target') || '../index.html';
+  var W = parseInt(q.get('w') || '390', 10);
+  var H = parseInt(q.get('h') || '844', 10);
+  var click = q.get('click') || '';
+
+  var f = document.createElement('iframe');
+  f.setAttribute('width', W);
+  f.setAttribute('height', H);
+  f.style.width = W + 'px';
+  f.style.height = H + 'px';
+  document.getElementById('stage').appendChild(f);
+
+  if (click) {
+    f.addEventListener('load', function () {
+      try {
+        var el = f.contentDocument.querySelector(click);
+        if (el) el.click();
+      } catch (e) { /* cross-origin or missing selector: capture the closed state */ }
+    });
+  }
+  f.src = target;
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+=== capture run 2026-11-30T23:13:19Z ===
+attempt 1: two captures at 1280x900 differ (96c927cec253bf3e vs 282e0c4ae0d1cba6) - retrying
+attempt 2: two captures at 1280x900 differ (3553582229983f99 vs 96c927cec253bf3e) - retrying
+attempt 3: two captures at 1280x900 differ (282e0c4ae0d1cba6 vs 3553582229983f99) - retrying
+REFUSED: 1280x900 is not reproducible. Both frames kept:
+  shots/_capture/cap-1280x900-asis-a.png  shots/_capture/cap-1280x900-asis-b.png
+wrote shots/desktop-error.png 1280x1000 (two identical raw frames, 1520x1020, cropped at +10,+10)
+wrote shots/desktop-success.png 1280x1224 (two identical raw frames, 1520x1244, cropped at +10,+10)
+attempt 1: two captures at 390x844 differ (437ed07ec855c060 vs 5eba1cf9c7f30c14) - retrying
+wrote shots/phone-390.png 390x844 (two identical raw frames, 630x864, cropped at +10,+10)
+attempt 1: two captures at 390x1300 differ (8fc6a54e9b728e95 vs bd401b1983a01334) - retrying
+wrote shots/phone-390-error.png 390x1300 (two identical raw frames, 630x1320, cropped at +10,+10)
+attempt 1: two captures at 390x1400 differ (ff2e8f0b038ad294 vs 184b600b160f9a29) - retrying
+wrote shots/phone-390-success.png 390x1400 (two identical raw frames, 630x1420, cropped at +10,+10)
+### harness verdict page
+FAILED: no bytes written to shots/harness-verdicts.png
+[7016:4268:1201/003536.291:ERROR:components\headless\command_handler\headless_command_handler.cc:403] Page load failed: net::ERR_FILE_NOT_FOUND
+# publication note 2026-12-03: the FAILED line above originally printed the absolute output path on the
+# authoring machine. It is shortened to the repo-relative path before publishing. No other byte changed;
+# the untouched original is retained locally by the author and deliberately not published, because
+# it carries the machine path.

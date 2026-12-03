@@ -1,0 +1,175 @@
+# node --test, run 2026-11-30T23:13:47Z
+# validate.js c8d60e912050ea35  tests/validate.test.mjs 079bc6383eef24d6
+TAP version 13
+# Subtest: a complete, sensible request produces no errors and no advisories
+ok 1 - a complete, sensible request produces no errors and no advisories
+  ---
+  duration_ms: 21.3418
+  type: 'test'
+  ...
+# Subtest: an empty submission names every field a customer has to fill
+ok 2 - an empty submission names every field a customer has to fill
+  ---
+  duration_ms: 1.1925
+  type: 'test'
+  ...
+# Subtest: a blank or nonsense body does not throw
+ok 3 - a blank or nonsense body does not throw
+  ---
+  duration_ms: 4.8821
+  type: 'test'
+  ...
+# Subtest: whitespace, digits-only and emoji-only are not names
+ok 4 - whitespace, digits-only and emoji-only are not names
+  ---
+  duration_ms: 27.2032
+  type: 'test'
+  ...
+# Subtest: apostrophes, hyphens, accents and non-Latin scripts are accepted
+ok 5 - apostrophes, hyphens, accents and non-Latin scripts are accepted
+  ---
+  duration_ms: 1.2355
+  type: 'test'
+  ...
+# Subtest: values are normalised and the normalised form is what is returned
+ok 6 - values are normalised and the normalised form is what is returned
+  ---
+  duration_ms: 0.9999
+  type: 'test'
+  ...
+# Subtest: malformed addresses are refused
+ok 7 - malformed addresses are refused
+  ---
+  duration_ms: 0.6142
+  type: 'test'
+  ...
+# Subtest: a phone with letters is refused; formatting is not
+ok 8 - a phone with letters is refused; formatting is not
+  ---
+  duration_ms: 0.5471
+  type: 'test'
+  ...
+# Subtest: a phone is optional unless a call was asked for, and then required
+ok 9 - a phone is optional unless a call was asked for, and then required
+  ---
+  duration_ms: 12.8272
+  type: 'test'
+  ...
+# Subtest: a number that is not a length phone numbers come in is refused
+ok 10 - a number that is not a length phone numbers come in is refused
+  ---
+  duration_ms: 11.2553
+  type: 'test'
+  ...
+# Subtest: a date that does not exist is refused even though it looks like one
+ok 11 - a date that does not exist is refused even though it looks like one
+  ---
+  duration_ms: 0.5329
+  type: 'test'
+  ...
+# Subtest: yesterday is refused; today is accepted but flagged as short notice
+ok 12 - yesterday is refused; today is accepted but flagged as short notice
+  ---
+  duration_ms: 0.4721
+  type: 'test'
+  ...
+# Subtest: a Sunday is refused because the yard is shut, a Saturday is not
+ok 13 - a Sunday is refused because the yard is shut, a Saturday is not
+  ---
+  duration_ms: 6.362
+  type: 'test'
+  ...
+# Subtest: a date beyond the price hold is refused, one inside it is not
+ok 14 - a date beyond the price hold is refused, one inside it is not
+  ---
+  duration_ms: 5.6058
+  type: 'test'
+  ...
+# Subtest: an option the form was never given is refused rather than trusted
+ok 15 - an option the form was never given is refused rather than trusted
+  ---
+  duration_ms: 0.4189
+  type: 'test'
+  ...
+# Subtest: choosing no cover is valid, leaving the group blank is not
+ok 16 - choosing no cover is valid, leaving the group blank is not
+  ---
+  duration_ms: 2.3368
+  type: 'test'
+  ...
+# Subtest: an untouched group and an unknown choice get different sentences
+ok 17 - an untouched group and an unknown choice get different sentences
+  ---
+  duration_ms: 1.1283
+  type: 'test'
+  ...
+# Subtest: floors are required for a house or a flat, zero is accepted, an office is not asked
+ok 18 - floors are required for a house or a flat, zero is accepted, an office is not asked
+  ---
+  duration_ms: 2.8347
+  type: 'test'
+  ...
+# Subtest: floors that are not a whole number in range are refused
+ok 19 - floors that are not a whole number in range are refused
+  ---
+  duration_ms: 0.51
+  type: 'test'
+  ...
+# Subtest: four floors with no lift is an advisory, not a rejection
+ok 20 - four floors with no lift is an advisory, not a rejection
+  ---
+  duration_ms: 0.3126
+  type: 'test'
+  ...
+# Subtest: boxes must be a whole number from 1 to 200, and a big job is only flagged
+ok 21 - boxes must be a whole number from 1 to 200, and a big job is only flagged
+  ---
+  duration_ms: 0.3395
+  type: 'test'
+  ...
+# Subtest: packing items are required only when packing was asked for
+ok 22 - packing items are required only when packing was asked for
+  ---
+  duration_ms: 2.5978
+  type: 'test'
+  ...
+# Subtest: a packing count typed and then unchecked is dropped, not carried
+ok 23 - a packing count typed and then unchecked is dropped, not carried
+  ---
+  duration_ms: 1.2533
+  type: 'test'
+  ...
+# Subtest: notes are capped, and control characters are refused as a bad paste
+ok 24 - notes are capped, and control characters are refused as a bad paste
+  ---
+  duration_ms: 0.4292
+  type: 'test'
+  ...
+# Subtest: a field name that drifted out of the form is reported, not ignored
+ok 25 - a field name that drifted out of the form is reported, not ignored
+  ---
+  duration_ms: 0.4277
+  type: 'test'
+  ...
+# Subtest: checkboxes sent as the string a form encodes are read as true
+ok 26 - checkboxes sent as the string a form encodes are read as true
+  ---
+  duration_ms: 0.6458
+  type: 'test'
+  ...
+# Subtest: errors and advisories never share a field name
+ok 27 - errors and advisories never share a field name
+  ---
+  duration_ms: 0.316
+  type: 'test'
+  ...
+1..27
+# tests 27
+# suites 0
+# pass 27
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1078.2737
+UNIT_RC=0
