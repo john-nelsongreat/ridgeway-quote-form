@@ -1,12 +1,21 @@
 # Ridgeway House Removals — quote request form
 
 **Personal demonstration project.** Ridgeway House Removals is a fictional
-business invented for this build. There is no client, no engagement, no live
-service, and no data ever leaves the page.
+business invented for this build. There is no client and no engagement, the page has
+no backend, and no data ever leaves the browser.
 
 A form that shows the parts of form work that are easy to get wrong: which values
 are refused and why, what the user is told between the click and the answer, and
 what a keyboard and screen-reader user actually receives.
+
+## Live demo
+
+<https://john-nelsongreat.github.io/ridgeway-quote-form/> — the files in this
+repository, served as they are. GitHub Pages performs no build here, so the page a
+visitor receives is the tracked file rather than a transformation of it. Checked on
+2026-12-05 against the working tree, identical on both sides: `index.html`
+`25214599e4f12899`, `styles.css` `a9686d8d6aaa386f`, `app.js` `78d99895ac32c453`,
+`validate.js` `c8d60e912050ea35`.
 
 ## What it looks like
 
